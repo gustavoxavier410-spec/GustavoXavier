@@ -1,190 +1,403 @@
-/* ─── Host ─── */
+/* ─────────────────────────────────────────────
+   Home — estado de repouso (como a página é).
+   Transições, transforms, keyframes e estados de
+   hover/scroll ficam em home.motion.css.
+   ───────────────────────────────────────────── */
+
+/* ─── Base ─── */
 :host {
   display: block;
-  cursor: none;
-}
-@media (hover: none) { :host { cursor: auto; } }
-
-/* ─── WebGL (Three.js) ─── */
-#webgl {
-  position: fixed; inset: 0; z-index: 0;
-  pointer-events: none;
+  padding-bottom: 88px; /* espaço da barra fixa de WhatsApp no celular */
 }
 
-/* ─── Cursor personalizado ─── */
-.cursor {
-  position: fixed; top: 0; left: 0; width: 8px; height: 8px;
-  background: var(--coral); border-radius: 50%;
-  pointer-events: none; z-index: 99; transform: translate(-50%, -50%);
+.wrap {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
-.cursor-ring {
-  position: fixed; top: 0; left: 0; width: 36px; height: 36px;
-  border: 1px solid var(--coral); border-radius: 50%;
-  pointer-events: none; z-index: 99; transform: translate(-50%, -50%);
-  opacity: .6;
+
+section { padding: 72px 0; }
+
+h1, h2, h3 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.5px;
 }
+
+h2 {
+  font-size: clamp(26px, 5vw, 40px);
+  margin-bottom: 28px;
+}
+
+p { line-height: 1.65; }
+
+.dim { color: var(--ink-dim); }
+
+a:focus-visible,
+summary:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--coral);
+  color: #0d1117;
+  padding: 12px 18px;
+  z-index: 100;
+  font-weight: 600;
+}
+.skip:focus { left: 8px; top: 8px; }
+
+/* ─── Botões ─── */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 14px 26px;
+  border-radius: 100px;
+  overflow: hidden;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  letter-spacing: .4px;
+  text-decoration: none;
+  text-align: center;
+}
+.btn-rotulo { display: inline-block; }
+.btn-pri {
+  background: var(--coral);
+  color: #0d1117;
+  font-weight: 600;
+}
+.btn-sec {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.btn-sm { min-height: 42px; padding: 10px 20px; font-size: 13px; }
+
+/* ─── Topo ─── */
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(13, 17, 23, .88);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.topo-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 68px;
+}
+.marca {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink);
+  text-decoration: none;
+  margin-right: auto;
+}
+.menu { display: none; position: relative; gap: 28px; }
+.menu a {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px;
+  color: var(--ink-dim);
+  text-decoration: none;
+}
+.topo .btn-sm { display: none; }
 
 /* ─── Eyebrow ─── */
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 13px; letter-spacing: 4px; text-transform: uppercase;
-  color: var(--ink-dim);
-  display: flex; align-items: center; gap: 12px;
-  margin-bottom: 28px;
-  opacity: 0;
-}
-.eyebrow .line { width: 40px; height: 1px; background: var(--coral); }
-
-/* ─── Cantos ─── */
-.corner {
-  position: fixed; z-index: 2;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 12px; color: var(--ink-dim);
-  opacity: 0;
-}
-.corner.tl { top: 28px; left: 7vw; }
-.corner.tr {
-  top: 28px; right: 7vw;
+  font-size: 12px;
+  letter-spacing: 3px;
   text-transform: uppercase;
-  letter-spacing: 2px;
-  text-decoration: none;
-  cursor: pointer;
-  pointer-events: auto;
-  transition: color .3s;
+  color: var(--ink-dim);
 }
-.corner.tr:hover { color: var(--coral); }
+.eyebrow .line { width: 34px; height: 1px; background: var(--coral); flex: none; }
 
-.corner.bl {
-  bottom: 28px; left: 7vw;
-  display: flex; align-items: center; gap: 10px;
-}
-.corner .dot {
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--coral);
-  animation: pulse 1.8s infinite;
-}
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
-
-/* ─── Main ─── */
-main {
-  position: relative; z-index: 2;
-  height: 100vh;
-  display: flex; flex-direction: column; justify-content: center;
-  padding: 0 7vw;
-  pointer-events: none;
-}
-main a { pointer-events: auto; }
-
-/* ─── Título ─── */
-h1 {
-  font-family: 'Syne', sans-serif;
-  font-size: clamp(30px, 6vw, 84px);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -2px;
-  /* Limita a largura do bloco: quebra o título em duas linhas
-     e cria respiro entre o texto e a arte de partículas. */
-  max-width: 11ch;
-}
-h1 .row {
+/* ─── Hero ─── */
+.hero {
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
-  display: block;
-  padding: 0.06em 0.25em;
-  margin: -0.06em -0.25em;
+  padding: 56px 0 64px;
 }
-h1 .word {
-  display: inline-block;
-  font-weight: 600;
-  font-size: 0.78em;
-  transform: translateY(115%) rotate(4deg);
-  transform-origin: left bottom;
-}
-h1 .accent {
-  font-style: italic;
+.hero-conteudo { position: relative; }
+.hero h1 {
+  font-size: clamp(32px, 7vw, 60px);
   font-weight: 800;
-  font-size: 0.95em;
-  background: linear-gradient(90deg, var(--coral), #ffb199);
+  letter-spacing: -1.5px;
+}
+.hero h1 em {
+  font-style: italic;
+  background: linear-gradient(90deg, var(--coral), var(--coral-claro));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-
-/* ─── Role ─── */
-.role {
-  margin-top: 34px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: clamp(14px, 1.6vw, 18px);
+.hero-sub {
+  margin-top: 24px;
+  max-width: 54ch;
+  font-size: clamp(16px, 2vw, 18px);
   color: var(--ink-dim);
-  display: flex; align-items: center; gap: 14px;
-  opacity: 0;
 }
-.role .cur {
-  display: inline-block; width: 9px; height: 18px; background: var(--coral);
-  animation: blink 1s steps(1) infinite;
-}
-@keyframes blink { 50% { opacity: 0; } }
-
-/* ─── CTA ─── */
-.cta {
-  margin-top: 56px;
-  display: inline-flex; align-items: center; gap: 16px;
-  width: fit-content;
-  padding: 0;
-  opacity: 0;
-}
-.cta a {
-  position: relative;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 14px;
-  letter-spacing: 1px;
-  color: var(--bg);
-  background: var(--ink);
-  text-decoration: none;
-  padding: 16px 30px;
-  border-radius: 100px;
-  display: inline-block;
-  transition: background .3s, color .3s;
-}
-.cta a:hover { background: var(--coral); color: var(--bg); }
-#magnet { display: inline-block; }
-
-/* ─── Social ─── */
-.social {
-  position: fixed;
-  bottom: 26px;
-  left: 50%;
-  transform: translateX(-50%);
+.acoes {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  opacity: 0;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
 }
-.social a {
+.acoes .btn { flex: 1 1 260px; }
+.apoio {
+  margin-top: 22px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+/* ─── Problema ─── */
+.problema h2 { max-width: 20ch; }
+.lista-problema { list-style: none; display: grid; gap: 18px; }
+.lista-problema li {
+  position: relative;
+  padding-left: 28px;
+  max-width: 68ch;
+  color: var(--ink-dim);
+  font-size: 16px;
+}
+.lista-problema li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .62em;
+  width: 14px;
+  height: 1px;
+  background: var(--coral);
+}
+
+/* ─── Case ─── */
+.case-texto { max-width: 64ch; color: var(--ink-dim); margin-bottom: 32px; }
+.print-palco { perspective: 1200px; margin-bottom: 28px; }
+.print {
+  position: relative;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.print-moldura { display: block; overflow: hidden; }
+.print img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: center top;
+}
+.print-selo {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  left: 14px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line);
+  gap: 9px;
+  padding: 8px 15px;
+  border: 1px solid transparent;
+  border-radius: 100px;
+  background:
+    linear-gradient(rgba(13, 17, 23, .86), rgba(13, 17, 23, .86)) padding-box,
+    linear-gradient(120deg, var(--coral), rgba(255, 177, 153, .25), var(--coral)) border-box;
+  backdrop-filter: blur(8px);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.print-ponto {
+  position: relative;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  color: var(--ink-dim);
-  transition: color .3s, border-color .3s, transform .3s;
+  background: #3ddc84;
+  flex: none;
 }
-.social a:hover {
-  color: var(--coral);
-  border-color: var(--coral);
-  transform: translateY(-3px);
-}
-.social svg { width: 20px; height: 20px; }
 
-/* ─── Responsivo / Mobile ─── */
-@media (max-width: 768px) {
-  /* Mantém "DISPONÍVEL PARA PROJETOS" na parte de baixo,
-     posicionado acima dos ícones sociais para não sobrepor. */
-  .corner.bl {
-    top: auto;
-    bottom: 96px;
-    left: 7vw;
-    white-space: nowrap;
+/* ─── O que inclui ─── */
+.grade-inclui {
+  list-style: none;
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.grade-inclui li {
+  position: relative;
+  background: var(--bg);
+  padding: 22px 24px;
+  font-size: 16px;
+}
+.celula { display: block; position: relative; padding-left: 24px; }
+.celula::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: var(--coral);
+  opacity: .5;
+}
+
+/* ─── Como funciona ─── */
+.grade-passos { list-style: none; display: grid; gap: 28px; }
+.grade-passos li { position: relative; }
+.grade-passos .num {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--coral);
+  letter-spacing: 2px;
+}
+.grade-passos h3 { font-size: 20px; margin: 10px 0 8px; }
+.grade-passos p { color: var(--ink-dim); max-width: 42ch; }
+
+/* ─── Pra quem é ─── */
+.grade-publico { display: grid; gap: 16px; }
+.card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 26px 24px;
+}
+.card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.card p { color: var(--ink-dim); }
+.card.sim { border-color: rgba(255, 107, 74, .4); }
+.card.sim .marcador { color: var(--coral); }
+.card.nao .marcador { color: var(--ink-dim); }
+
+/* ─── Sobre ─── */
+.sobre-texto {
+  max-width: 62ch;
+  font-size: clamp(16px, 2vw, 19px);
+  color: var(--ink-dim);
+}
+
+/* ─── FAQ ─── */
+.faq details {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 22px 36px 22px 0;
+  position: relative;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 17px;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+";
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  color: var(--coral);
+  font-size: 22px;
+  line-height: 1;
+}
+.faq-corpo { overflow: hidden; }
+.faq details p {
+  padding: 0 0 24px;
+  max-width: 68ch;
+  color: var(--ink-dim);
+}
+
+/* ─── CTA final ─── */
+.cta-final { text-align: center; }
+.cta-final h2 { max-width: 22ch; margin-inline: auto; }
+.cta-final p {
+  max-width: 54ch;
+  margin: 0 auto 32px;
+  color: var(--ink-dim);
+}
+
+/* ─── Rodapé ─── */
+.rodape {
+  border-top: 1px solid var(--line);
+  padding: 36px 0;
+}
+.rodape-inner {
+  display: grid;
+  gap: 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+.rodape-ig {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink-dim);
+  text-decoration: none;
+  width: fit-content;
+}
+.rodape-ig svg { width: 18px; height: 18px; flex: none; }
+
+/* ─── Barra fixa de WhatsApp (celular) ─── */
+.barra-mobile {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(13, 17, 23, .94);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+}
+.barra-mobile .btn { width: 100%; }
+
+/* O FAB e o rastro de luz nascem desligados; home.motion.css os liga
+   só onde fazem sentido (desktop / ponteiro fino). */
+.fab { display: none; }
+.rastro { display: none; }
+
+/* ─── Desktop ─── */
+@media (min-width: 760px) {
+  :host { padding-bottom: 0; }
+  section { padding: 96px 0; }
+  .hero { padding: 88px 0 96px; }
+  .menu { display: flex; }
+  .topo .btn-sm { display: inline-flex; }
+  .acoes .btn { flex: 0 0 auto; }
+  .grade-inclui { grid-template-columns: repeat(2, 1fr); }
+  .grade-passos { grid-template-columns: repeat(3, 1fr); gap: 36px; }
+  .grade-publico { grid-template-columns: repeat(2, 1fr); }
+  .rodape-inner {
+    grid-template-columns: auto auto auto;
+    align-items: center;
+    justify-content: space-between;
   }
+  .barra-mobile { display: none; }
 }

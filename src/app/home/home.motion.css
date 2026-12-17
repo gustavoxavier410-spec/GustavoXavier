@@ -1,0 +1,425 @@
+/* ─────────────────────────────────────────────
+   Home — camada de movimento.
+   Carregada depois de home.css, no mesmo escopo de
+   componente. Só transform / opacity / filter;
+   nenhuma propriedade que dispare layout no scroll.
+   ───────────────────────────────────────────── */
+
+/* ─── Linha divisória que se desenha ───
+   Em repouso é scaleX(1): sem JS, a linha já está lá. A diretiva
+   appReveal="line" é que adiciona .rv-line e a recolhe pra animar. */
+.linha-topo { position: relative; }
+.linha-topo::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--line) 55%, rgba(255, 107, 74, .45));
+  transform-origin: left;
+  transition: transform 1.1s var(--ease-out-expo);
+}
+.linha-topo.rv-line::before { transform: scaleX(0); }
+.linha-topo.rv-line.is-in::before { transform: scaleX(1); }
+
+/* ─── Botões: magnetismo, brilho e clique ───
+   A diretiva appMagnetic escreve --mx/--my; o :active escreve --press.
+   Um transform só, composto, pra nenhum efeito sobrescrever o outro. */
+.btn {
+  transform: translate3d(var(--mx, 0), var(--my, 0), 0) scale(var(--press, 1));
+  transition:
+    background .25s,
+    color .25s,
+    border-color .25s,
+    transform .45s var(--ease-soft);
+}
+.btn.is-magnet {
+  transition: background .25s, color .25s, border-color .25s, transform .14s linear;
+  will-change: transform;
+}
+.btn:active { --press: .97; }
+/* Botão que também entra por scroll reveal: o transform do .btn é escopado
+   (logo, mais específico) e venceria o translateY do .rv-fade global. */
+.btn.rv-fade { transform: translateY(24px); }
+.btn.rv-fade.is-in { transform: translate3d(var(--mx, 0), var(--my, 0), 0) scale(var(--press, 1)); }
+.btn-rotulo {
+  transform: translate3d(var(--mx, 0), var(--my, 0), 0);
+  transition: transform .45s var(--ease-soft);
+}
+.is-magnet .btn-rotulo { transition: transform .14s linear; }
+
+.btn-pri:hover { background: #ff8a6d; }
+.btn-sec:hover { border-color: var(--coral); color: var(--coral); }
+
+/* Uma passada de brilho por entrada do mouse — não volta ao sair. */
+.btn-pri::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 32%, rgba(255, 255, 255, .5) 50%, transparent 68%);
+  transform: translateX(-120%);
+}
+.btn-pri:hover::after { animation: brilho .75s var(--ease-soft); }
+@keyframes brilho {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+
+/* ─── Topo: encolher, progresso e seção ativa ─── */
+.topo { transition: background .3s var(--ease-soft), backdrop-filter .3s, box-shadow .4s; }
+.topo.encolhido {
+  background: rgba(13, 17, 23, .95);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 14px 34px -26px #000;
+}
+.topo-inner { transition: min-height .3s var(--ease-soft); }
+.topo.encolhido .topo-inner { min-height: 56px; }
+
+.progresso {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--coral), var(--coral-claro));
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+
+.menu a { transition: color .25s; }
+.menu a:hover,
+.menu a.ativo { color: var(--coral); }
+.menu-indicador {
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  height: 2px;
+  width: var(--ind-w, 0);
+  background: var(--coral);
+  opacity: var(--ind-o, 0);
+  transform: translateX(var(--ind-x, 0));
+  transition:
+    transform .45s var(--ease-out-expo),
+    width .45s var(--ease-out-expo),
+    opacity .3s;
+}
+
+/* ─── Fundo da hero ─── */
+.hero-fundo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* 1. Aurora: uma camada só, composta pela GPU, girando devagar. */
+.hero-aurora {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 92vmax;
+  height: 92vmax;
+  margin: -46vmax 0 0 -46vmax;
+  background:
+    radial-gradient(circle at 34% 38%, rgba(255, 107, 74, .17), transparent 54%),
+    radial-gradient(circle at 68% 62%, rgba(90, 124, 255, .10), transparent 52%);
+  animation: girar 46s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* 2. Grade de pontos: canvas dimensionado e pausado pelo componente. */
+.hero-grade { position: absolute; inset: 0; }
+
+/* 3. Glow que segue o cursor (o JS nem registra o listener em touch). */
+.hero-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 620px;
+  height: 620px;
+  margin: -310px 0 0 -310px;
+  background: radial-gradient(circle, rgba(255, 107, 74, .2), rgba(255, 107, 74, 0) 62%);
+  opacity: 0;
+  transition: opacity .55s var(--ease-soft);
+}
+.hero-glow.ativo { opacity: 1; }
+
+/* ─── Entrada da hero ───
+   CSS puro: roda no load e termina no estado final. Como não depende de
+   JS nem de IntersectionObserver, a dobra nunca fica em branco. */
+.h-linha {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .09em;   /* a máscara não pode cortar g, p, q */
+  margin-bottom: -.09em;
+}
+.h-linha-i {
+  display: block;
+  transform: translateY(110%);
+  animation: subirLinha 900ms var(--ease-out-expo) forwards;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes subirLinha { to { transform: none; } }
+
+.hero-item {
+  opacity: 0;
+  animation: surgir 700ms var(--ease-out-expo) forwards;
+  animation-delay: calc(80ms + var(--i, 0) * 80ms);
+}
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ─── Faixa de palavras do nicho (decorativa) ─── */
+.faixa {
+  overflow: hidden;
+  padding: 14px 0;
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.faixa-trilha {
+  display: flex;
+  width: max-content;
+  animation: correr 38s linear infinite;
+}
+.faixa:hover .faixa-trilha { animation-play-state: paused; }
+.faixa-item {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  opacity: .5;
+  white-space: nowrap;
+}
+.faixa-item::after { content: "·"; margin-left: 20px; color: var(--coral); }
+/* Duas cópias idênticas da trilha: -50% volta exatamente ao início. */
+@keyframes correr { to { transform: translateX(-50%); } }
+
+/* ─── Case: tilt, parallax e zoom lento ─── */
+.print {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    transform .7s var(--ease-soft),
+    border-color .25s,
+    box-shadow .7s var(--ease-soft);
+}
+.print.is-tilt {
+  transition: transform .15s linear, border-color .25s, box-shadow .7s var(--ease-soft);
+  will-change: transform;
+}
+.print:hover {
+  border-color: var(--coral);
+  box-shadow: 0 46px 90px -56px rgba(255, 107, 74, .75);
+}
+/* A moldura faz o contra-parallax; o scale de base cobre a folga que o
+   deslocamento abriria nas bordas do card. */
+.print-moldura {
+  transform: translate3d(var(--par-x, 0), var(--par-y, 0), 0) scale(1.05);
+  transition: transform .7s var(--ease-soft);
+}
+.print.is-tilt .print-moldura { transition: transform .15s linear; }
+
+.print img { transition: transform 2.4s var(--ease-soft), opacity .8s var(--ease-soft); }
+/* O componente marca .pre antes do load: sem JS a imagem nunca fica invisível. */
+.print img.pre { opacity: 0; }
+.print img.pre.carregou { opacity: 1; }
+.print:hover img { transform: scale(1.07); }
+
+.print-brilho {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .13) 50%, transparent 62%);
+  transform: translateX(-110%);
+}
+.print:hover .print-brilho { animation: brilho 1.1s var(--ease-soft); }
+
+.print-ponto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #3ddc84;
+  animation: pulsoPonto 2.6s var(--ease-soft) infinite;
+}
+@keyframes pulsoPonto {
+  0% { transform: scale(1); opacity: .75; }
+  70%, 100% { transform: scale(2.8); opacity: 0; }
+}
+
+/* ─── O que inclui: elevação, borda em gradiente e ícone que anda ─── */
+.grade-inclui li { transition: background .35s var(--ease-soft); }
+.grade-inclui li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--coral), var(--coral-claro));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform .45s var(--ease-out-expo);
+}
+.grade-inclui li:hover { background: #121a26; }
+.grade-inclui li:hover::before { transform: scaleY(1); }
+
+.celula { transition: transform .35s var(--ease-soft); }
+.celula::before { transition: transform .35s var(--ease-out-expo), opacity .3s; }
+.grade-inclui li:hover .celula { transform: translateX(5px); }
+.grade-inclui li:hover .celula::before { transform: translateX(3px); opacity: 1; }
+
+/* Stagger interno: a grade entra inteira (sem mostrar célula vazia) e as
+   linhas acendem em sequência logo depois. */
+.grade-inclui.rv-fade .celula { opacity: 0; }
+.grade-inclui.rv-fade.is-in .celula {
+  opacity: 1;
+  transition: opacity .55s var(--ease-soft) calc(180ms + var(--n, 0) * 60ms);
+}
+.grade-inclui li:nth-child(1) .celula { --n: 0; }
+.grade-inclui li:nth-child(2) .celula { --n: 1; }
+.grade-inclui li:nth-child(3) .celula { --n: 2; }
+.grade-inclui li:nth-child(4) .celula { --n: 3; }
+.grade-inclui li:nth-child(5) .celula { --n: 4; }
+.grade-inclui li:nth-child(6) .celula { --n: 5; }
+
+/* ─── Como funciona / Pra quem é ─── */
+.grade-passos .num { transition: transform .4s var(--ease-out-expo); }
+.grade-passos li:hover .num { transform: translateY(-3px); }
+
+.card {
+  transition:
+    border-color .35s,
+    transform .45s var(--ease-soft),
+    box-shadow .45s var(--ease-soft);
+}
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 28px 60px -45px #000;
+}
+.card.sim:hover { border-color: var(--coral); }
+.card .marcador { display: inline-block; transition: transform .4s var(--ease-out-expo); }
+.card:hover .marcador { transform: scale(1.18); }
+
+/* ─── FAQ ───
+   O <details> nativo continua mandando; o componente só anima a altura
+   do .faq-corpo e marca .fechando enquanto o fechamento roda. */
+.faq details::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 16px;
+  bottom: 16px;
+  width: 2px;
+  background: var(--coral);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform .45s var(--ease-out-expo);
+}
+.faq details[open]::before { transform: scaleY(1); }
+.faq details.fechando::before { transform: scaleY(0); }
+
+.faq summary { transition: color .25s; }
+.faq summary:hover { color: var(--coral); }
+.faq summary::after {
+  transform: translateY(-50%);
+  transition: transform .4s var(--ease-out-expo);
+}
+.faq details[open] summary::after { transform: translateY(-50%) rotate(135deg); }
+.faq details.fechando summary::after { transform: translateY(-50%); }
+
+/* ─── Rodapé ─── */
+.rodape-ig { transition: color .25s; }
+.rodape-ig:hover { color: var(--coral); }
+.rodape-ig svg { transition: transform .4s var(--ease-out-expo); }
+.rodape-ig:hover svg { transform: rotate(-8deg) scale(1.1); }
+
+/* ─── Rastro de luz (só ponteiro fino) ───
+   z-index negativo: passa atrás do texto, nunca por cima. */
+@media (hover: hover) and (pointer: fine) {
+  .rastro {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 420px;
+    height: 420px;
+    margin: -210px 0 0 -210px;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 107, 74, .18), rgba(255, 107, 74, 0) 65%);
+    will-change: transform;
+    opacity: 0;
+    transition: opacity .8s var(--ease-soft);
+  }
+  .rastro.ativo { opacity: 1; }
+}
+
+/* ─── Botão flutuante de WhatsApp (só desktop) ───
+   No celular quem faz esse papel é a .barra-mobile, que fica como está. */
+@media (min-width: 760px) {
+  .fab {
+    position: fixed;
+    right: 26px;
+    bottom: 26px;
+    z-index: 70;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--coral);
+    color: #0d1117;
+    box-shadow: 0 20px 44px -20px rgba(255, 107, 74, .85);
+    opacity: 0;
+    transform: scale(.4) translateY(12px);
+    pointer-events: none;
+    transition:
+      transform .55s var(--ease-out-expo),
+      opacity .4s var(--ease-soft),
+      background .25s;
+  }
+  .fab.visivel {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .fab:hover { background: #ff8a6d; }
+  .fab svg { position: relative; z-index: 1; width: 26px; height: 26px; }
+  .fab-pulso {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid var(--coral);
+    opacity: 0;
+  }
+  /* Três pulsos e para: chama atenção sem ficar piscando. */
+  .fab.visivel .fab-pulso { animation: pulsoFab 2.2s var(--ease-soft) 3; }
+  @keyframes pulsoFab {
+    0% { transform: scale(1); opacity: .85; }
+    100% { transform: scale(1.75); opacity: 0; }
+  }
+}
+
+/* ─── Movimento reduzido ───
+   O blanket de styles.css já encerra toda animação no estado final.
+   Aqui desligamos os loops decorativos, que não têm estado final útil. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-aurora,
+  .faixa-trilha,
+  .print-ponto::after,
+  .fab-pulso { animation: none !important; }
+  .print-ponto::after { opacity: 0; }
+  .hero-grade,
+  .hero-glow,
+  .rastro { display: none !important; }
+}

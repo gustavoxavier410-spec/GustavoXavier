@@ -6,18 +6,101 @@
 :root {
   --bg: #0d1117;
   --coral: #ff6b4a;
+  --coral-claro: #ffb199;
   --ink: #eef1f5;
   --ink-dim: #7c8794;
   --line: #232a35;
+
+  /* Movimento: um vocabulário só, usado por CSS e JS */
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
+  --ease-soft: cubic-bezier(.22, .61, .36, 1);
+  --dur-rev: 700ms;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-html, body { height: 100%; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px; /* compensa o cabeçalho fixo nas âncoras */
+}
 
 body {
+  min-height: 100%;
   background: var(--bg);
   color: var(--ink);
   font-family: 'Space Grotesk', sans-serif;
   overflow-x: hidden;
+}
+
+/* ─── Scroll reveal (diretiva appReveal) ───
+   As classes abaixo só existem depois que o JS roda: sem script, ou sob
+   prefers-reduced-motion, o conteúdo nunca chega a ser escondido. */
+.rv-fade {
+  opacity: 0;
+  transform: translateY(24px);
+  filter: blur(6px);
+  transition:
+    opacity var(--dur-rev) var(--ease-out-expo),
+    transform var(--dur-rev) var(--ease-out-expo),
+    filter var(--dur-rev) var(--ease-out-expo);
+  transition-delay: calc((var(--i, 0) + var(--rv-offset, 0)) * 70ms);
+  will-change: opacity, transform;
+}
+
+.rv-fade.is-in,
+.is-in > .rv-fade {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  will-change: auto;
+}
+
+/* Reveal palavra por palavra, com máscara por palavra. */
+.rv-words .rv-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: .14em;   /* a máscara não pode cortar g, p, q */
+  margin-bottom: -.14em;
+}
+
+.rv-words .rv-word-i {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(115%);
+  transition:
+    transform 800ms var(--ease-out-expo),
+    opacity 600ms var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 35ms);
+  will-change: transform;
+}
+
+.rv-words.is-in .rv-word-i {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  /* Deixa toda animação terminar no estado final, em vez de sumir com ela —
+     assim nada fica preso em opacity: 0. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .rv-fade,
+  .rv-words .rv-word-i {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
 }
